@@ -161,7 +161,7 @@
    ========================================================================= */
 'use strict';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const TASK_SECONDS = 60;
 
 /* ---------- normalização e matching (portado/adaptado da BBRC) ---------- */
@@ -189,20 +189,6 @@ function fuzzyMatch(word,target){
   if(Math.abs(word.length-len)>maxDist) return false;
   return levenshtein(word,target)<=maxDist;
 }
-function buildTokens(text){
-  const words=normalize(text).split(' ').filter(Boolean);
-  const tokens=[...words];
-  for(let i=0;i<words.length-1;i++){
-    tokens.push(words[i]+' '+words[i+1]);
-    tokens.push(words[i]+'-'+words[i+1]);
-  }
-  for(let i=0;i<words.length-2;i++){
-    tokens.push(words[i]+' '+words[i+1]+' '+words[i+2]);
-    tokens.push(words[i]+'-'+words[i+1]+'-'+words[i+2]);
-  }
-  return {words,tokens};
-}
-
 const STOPWORDS=new Set(["que","uma","um","de","do","da","dos","das","os","as","no","na","nos","nas","tem","the","e","ou","com","por","para","pra","pro","esse","essa","este","esta","isso","isto","aquele","aquela","aquilo","mais","menos","foi","era","ser","ter","sim","nao","ai","ah","eh","hum","hein","entao","tipo","assim","la","ca","bem","bom","depois","antes","agora","muito","pouco","acho","lembro","tinha","havia","vi","eu","voce","ele","ela","nos","meu","minha","seu","sua","seus","suas","teu","tua","dele","dela","uns","umas","tambem","so","ja","ainda","outra","outro","outros","outras","coisa","coisas","palavra","palavras","letra","letras","nome","nomes","exemplo","sei","quero","pode","posso","vamos","vou","vai","terminei","acabei","pronto","fim","proxima","etapa","comeco","comecar","deixa","ver","ao","aos","aquele","ate","atras","apenas","sobre","sem","se","sao","sua","num","numa","desse","dessa","neste","nesta","aqui","cade","onde","como","quando","quem","qual","porque"]);
 
 const FINISH_REGEX=/\b(terminei|acabei|ja terminei|ja acabei|chega|para|parar)\b/;
@@ -230,22 +216,35 @@ const CAT={
 function matchCategory(text,cat){
   const empty={score:0,found:[],perseverations:0,intrusions:[]};
   if(!text||!text.trim()) return empty;
-  const {words,tokens}=buildTokens(text);
+  const words=normalize(text).split(' ').filter(Boolean);
   const {set,names,canon}=cat;
-  const found=new Set(); const matchedWords=new Set(); let raw=0;
-  for(const token of tokens){
-    let name=null;
-    if(set.has(token)) name=token;
-    else if(token.length>=5 && !token.includes(' ') && !token.includes('-')){
-      name=names.find(a=>fuzzyMatch(token,a))||null;
+  const found=new Set();          // itens canônicos únicos = pontuação
+  const matchedIdx=new Set();     // índices de palavras já consumidas por um acerto
+  let raw=0;                      // total de acertos brutos (para estimar perseverações)
+  const n=words.length;
+  for(let i=0;i<n;i++){
+    let matchName=null, span=1;
+    // casamento guloso: tenta a maior expressão primeiro (trigrama → bigrama → unigrama),
+    // evitando que uma palavra composta ("cavalo marinho") conte também a sua parte ("cavalo").
+    for(let L=Math.min(3,n-i); L>=1 && !matchName; L--){
+      const slice=words.slice(i,i+L);
+      const joinS=slice.join(' ');
+      let name=null;
+      if(set.has(joinS)) name=joinS;
+      else if(L>1 && set.has(slice.join('-'))) name=slice.join('-');
+      else if(L===1 && joinS.length>=5)
+        name=names.find(a=>a.length>=5 && a.indexOf(' ')===-1 && a.indexOf('-')===-1 && fuzzyMatch(joinS,a))||null;
+      if(name){matchName=name; span=L;}
     }
-    if(name){
+    if(matchName){
       raw++;
-      found.add(canon[name]||name);
-      token.split(/[\s-]+/).forEach(w=>matchedWords.add(w));
+      found.add(canon[matchName]||matchName);
+      for(let k=0;k<span;k++) matchedIdx.add(i+k);
+      i+=span-1;                  // consome as palavras já utilizadas neste acerto
     }
   }
-  const intrusions=[...new Set(words.filter(w=>!matchedWords.has(w)&&w.length>2&&!STOPWORDS.has(w)&&!/^\d+$/.test(w)))];
+  const intrusions=[...new Set(words.filter((w,idx)=>
+    !matchedIdx.has(idx)&&w.length>2&&!STOPWORDS.has(w)&&!/^\d+$/.test(w)))];
   return {score:found.size,found:[...found],perseverations:Math.max(0,raw-found.size),intrusions};
 }
 
@@ -322,9 +321,16 @@ function speakText(text){
 function stopSpeaking(){speakSession++;if(window.speechSynthesis)window.speechSynthesis.cancel();}
 
 let audioCtx=null;
+/* Alguns navegadores criam o AudioContext/synth suspensos até um gesto do usuário.
+   primeAudio() é chamado dentro de cliques para liberar som e voz de forma confiável. */
+function primeAudio(){
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){}
+  try{if(window.speechSynthesis)window.speechSynthesis.resume();}catch(e){}
+}
 function playBeep(freq=760,dur=0.28){
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
     const o=audioCtx.createOscillator(),g=audioCtx.createGain();
     o.frequency.value=freq;o.type='sine';
     g.gain.setValueAtTime(0.22,audioCtx.currentTime);
@@ -337,11 +343,13 @@ function playBeep(freq=760,dur=0.28){
 function createRecognizer(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const state={supported:!!SR,listening:false,transcript:'',interim:'',error:null,onchange:null};
-  let rec=null,active=false,restartT=null;
+  let rec=null,active=false,restartT=null,netFails=0;
   const emit=()=>{if(state.onchange)state.onchange(state);};
   if(SR){
     rec=new SR(); rec.continuous=true; rec.interimResults=true; rec.lang='pt-BR'; rec.maxAlternatives=1;
+    rec.onstart=()=>{state.listening=true;emit();};
     rec.onresult=ev=>{
+      netFails=0;
       let fin='',inter='';
       for(let i=ev.resultIndex;i<ev.results.length;i++){
         const r=ev.results[i];
@@ -353,23 +361,32 @@ function createRecognizer(){
     rec.onerror=ev=>{
       if(ev.error==='aborted'||ev.error==='no-speech') return;
       if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){state.error='not-allowed';active=false;state.listening=false;emit();return;}
-      state.error='error';emit();
+      // 'network': o serviço de voz do navegador (nuvem) ficou indisponível — tolera algumas
+      // falhas e, se persistir, cai para o modo digitado em vez de tentar reiniciar em loop.
+      if(ev.error==='network'){netFails++;if(netFails>=4){active=false;state.listening=false;state.error='network';}emit();return;}
+      emit(); // demais erros são transitórios — o onend tenta reiniciar
     };
     rec.onend=()=>{
-      state.interim='';
+      state.listening=false; state.interim='';
       if(active){if(restartT)clearTimeout(restartT);restartT=setTimeout(()=>{if(active){try{rec.start();}catch(e){}}},250);}
       emit();
     };
   } else state.error='unsupported';
-  return {
+  const api={
     state,
-    start(){if(!rec||active)return;if(state.error!=='unsupported')state.error=null;active=true;state.listening=true;emit();
-      setTimeout(()=>{if(active){try{rec.start();}catch(e){}}},300);},
+    start(){if(!rec||active)return;if(state.error!=='unsupported')state.error=null;netFails=0;active=true;state.listening=true;emit();
+      // Chamada SÍNCRONA: em iOS/Safari o start() só é aceito dentro do gesto do usuário.
+      try{rec.start();}catch(e){setTimeout(()=>{if(active){try{rec.start();}catch(_){}}},300);}},
+    // Re-arma o reconhecimento se ele tiver parado sozinho (sem erro definitivo).
+    kick(){if(!rec)return;if(state.error==='unsupported'||state.error==='not-allowed'||state.error==='network')return;
+      if(!active){api.start();return;}
+      if(!state.listening){try{rec.start();}catch(e){}}},
     stop(){active=false;state.listening=false;state.interim='';if(restartT)clearTimeout(restartT);if(rec){try{rec.stop();}catch(e){}}emit();},
     reset(){state.transcript='';state.interim='';emit();},
     append(t){if(!t||!t.trim())return;state.transcript=(state.transcript+' '+t).replace(/\s+/g,' ').trim();emit();},
     clearError(){if(state.error!=='unsupported')state.error=null;emit();}
   };
+  return api;
 }
 
 async function requestMic(){
@@ -411,7 +428,7 @@ const TASK_DEFS=[
 /* estado global */
 const APP={
   screen:'welcome',           // welcome | task | report
-  step:2,                     // sub-etapa da tela welcome
+  step:0,                     // sub-etapa da tela welcome (0=intro → 1=participante → 2=tarefas → 3=microfone)
   enabled:{animais:true,frutas:true,letra_f:true,letra_a:true,letra_s:true},
   order:[], taskIndex:0, stage:'intro', // intro | running | done
   results:{}, education:2, patient:{age:'',id:''},
@@ -538,7 +555,7 @@ function renderWelcome(){
   box.appendChild(el('h2',null,'Microfone'));
   const st=APP.rec.state;
   if(st.error==='unsupported'){
-    box.appendChild(el('div',{class:'note warn',html:'Este navegador não reconhece voz. Você poderá <b>digitar</b> as respostas durante o teste. Para responder por voz, abra no <b>Chrome</b> ou <b>Edge</b>.'}));
+    box.appendChild(el('div',{class:'note warn',html:'Este navegador não reconhece voz. Você poderá <b>digitar</b> as respostas durante o teste. Para responder por voz, abra no <b>Chrome</b>, <b>Edge</b> ou <b>Safari</b> recente.'}));
     box.appendChild(el('button',{class:'btn btn-go btn-lg',onclick:beginTest},'Iniciar teste (modo digitado)'));
   }else if(APP.micGranted){
     box.appendChild(el('div',{class:'note ok',html:IC.check+' Microfone liberado. Tudo pronto para começar.'}));
@@ -566,13 +583,14 @@ function renderWelcome(){
 }
 
 function beginTest(){
-  stopSpeaking();
+  stopSpeaking(); primeAudio();
   APP.order=activeTasks().map(t=>t.id);
   if(!APP.order.length){alert('Selecione ao menos uma tarefa.');APP.step=2;render();return;}
   APP.taskIndex=0; APP.results={}; APP.startedAt=Date.now(); APP.inTest=true;
   APP.screen='task'; APP.stage='intro';
   acquireWake();
   render();
+  speakText(currentTask().instr);
 }
 
 /* ---------- tela de tarefa ---------- */
@@ -644,9 +662,11 @@ function updateRing(sec){
 
 function voiceBoxEl(t){
   const st=APP.rec.state;
+  const statusText=st.error==='network'?'Serviço de voz indisponível — digite as respostas'
+    :st.error?'Digite suas respostas':st.listening?'Ouvindo…':'Microfone em pausa';
   const vb=el('div',{class:'voicebox'+(st.listening?' on':''),id:'vbox'});
   vb.appendChild(el('div',{class:'vhead'},
-    el('span',{class:'st',id:'vst'},st.error?'Digite suas respostas':st.listening?'Ouvindo…':'Microfone em pausa'),
+    el('span',{class:'st',id:'vst'},statusText),
     el('span',{class:'dot',style:st.listening?'':'display:none',html:'<i></i><b></b>'})
   ));
   vb.appendChild(el('div',{class:'vbody',id:'vbody','aria-live':'polite'},
@@ -654,7 +674,7 @@ function voiceBoxEl(t){
   ));
   if(st.error){
     const form=el('div',{class:'typed'});
-    const inp=el('input',{type:'text',placeholder:'Digite e toque em adicionar',autocomplete:'off'});
+    const inp=el('input',{type:'text',id:'typedInput',placeholder:'Digite e toque em adicionar',autocomplete:'off'});
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'){addTyped(inp);}});
     form.appendChild(inp);
     form.appendChild(el('button',{class:'btn btn-primary',style:'padding:12px 18px;font-size:15px',onclick:()=>addTyped(inp)},'Adicionar'));
@@ -668,16 +688,27 @@ function startTaskRun(){
   const t=currentTask();
   APP.stage='running'; APP._timeLeft=TASK_SECONDS; APP.rec.reset();
   render();
-  speakText('Atenção. Vou contar um minuto. Comece agora!').then(()=>{
+  primeAudio();
+  // Arma o reconhecimento DENTRO do gesto do usuário — em iOS/Safari o mic só liga assim.
+  if(!APP.rec.state.error) APP.rec.start();
+  const startTimer=()=>{
+    APP.rec.reset();                 // descarta o que foi captado no aviso (inclui eco do TTS)
+    if(!APP.rec.state.error) APP.rec.kick();
     playBeep(680);
-    if(!APP.rec.state.error) APP.rec.start();
+    APP._timeLeft=TASK_SECONDS; updateRing(TASK_SECONDS);
+    const lc=document.getElementById('liveCount'); if(lc)lc.textContent='0';
     if(taskTimer)clearInterval(taskTimer);
     taskTimer=setInterval(()=>{
       APP._timeLeft--;
       updateRing(APP._timeLeft);
       if(APP._timeLeft<=0){clearInterval(taskTimer);taskTimer=null;finishTaskRun();}
     },1000);
-  });
+  };
+  // Aviso curto com palavras neutras (não pontuáveis) para não contaminar a contagem,
+  // e um aquecimento mínimo do microfone antes de começar a valer o minuto.
+  const cue=speakText('Pode começar!');
+  const warm=new Promise(r=>setTimeout(r,700));
+  Promise.all([cue,warm]).then(startTimer);
 }
 
 function scoreTask(t,text){
@@ -695,6 +726,7 @@ function scoreTask(t,text){
 function onRecChange(){
   const st=APP.rec.state;
   if(APP.screen==='task'&&APP.stage==='running'){
+    if(st.error&&!document.getElementById('typedInput')){render();return;} // voz caiu → modo digitado
     const body=document.getElementById('vbody');
     if(body){
       body.innerHTML='';
@@ -939,7 +971,7 @@ function renderFoot(){
   f.className='foot'+((st.error==='not-allowed')?' blocked':'');
   f.onclick=st.error==='not-allowed'?async()=>{const ok=await requestMic();if(ok){APP.micGranted=true;APP.rec.clearError();if(APP.stage==='running')APP.rec.start();}renderFoot();}:null;
   if(st.error==='not-allowed')f.innerHTML=IC.micoff+'<span style="color:var(--rec)">Microfone bloqueado — tocar para liberar</span>';
-  else if(st.error==='unsupported')f.innerHTML=IC.micoff+'<span style="color:var(--warn)">Modo digitado</span>';
+  else if(st.error==='unsupported'||st.error==='network')f.innerHTML=IC.micoff+'<span style="color:var(--warn)">Modo digitado</span>';
   else if(st.listening)f.innerHTML='<span class="dot"><i></i><b></b></span><span style="color:var(--rec)">Microfone ativo</span>';
   else f.innerHTML='<span style="width:12px;height:12px;border-radius:50%;background:#cbd5db;display:inline-block"></span><span style="color:var(--muted)">Microfone em espera</span>';
 }
