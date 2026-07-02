@@ -1,0 +1,967 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fluência Verbal">
+<title>Fluência Verbal — Semântica &amp; Fonêmica</title>
+<style>
+  :root{
+    --paper:#f4f6f8; --card:#ffffff; --ink:#12242f; --muted:#5b7280;
+    --line:#dbe4ea; --brand:#0f3d5e; --brand-soft:#e6eef4;
+    --go:#0e7a56; --go-soft:#e2f3ec; --rec:#c53434; --rec-soft:#fbe9e9;
+    --warn:#b45309; --warn-soft:#fdf1df; --accent:#c9862f;
+    --radius:16px; --shadow:0 1px 2px rgba(18,36,47,.06),0 8px 28px rgba(18,36,47,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink); min-height:100dvh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    padding:0 0 env(safe-area-inset-bottom);
+  }
+  h1,h2,h3{margin:0;letter-spacing:-.01em}
+  button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+  a{color:var(--brand)}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 90px}
+  header.bar{
+    position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);
+    backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--line);
+  }
+  .bar-in{max-width:760px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:10px}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--brand);font-size:15px}
+  .logo svg{flex:none}
+  .bar-step{margin-left:auto;font-size:13px;color:var(--muted);font-weight:600}
+  .progress{height:3px;background:var(--line)}
+  .progress > i{display:block;height:3px;background:var(--brand);width:0;transition:width .5s ease}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card + .card{margin-top:16px}
+  .center{text-align:center}
+  .stack > * + *{margin-top:14px}
+  .lead{color:var(--muted);font-size:16px}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  .pill{display:inline-block;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px}
+
+  .btn{border:0;border-radius:12px;font-weight:800;padding:14px 22px;font-size:17px;display:inline-flex;align-items:center;gap:9px;justify-content:center;transition:transform .06s,background .15s,box-shadow .15s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(15,61,94,.28)}
+  .btn-primary:hover{background:#0c334f}
+  .btn-go{background:var(--go);color:#fff;box-shadow:0 6px 18px rgba(14,122,86,.26)}
+  .btn-go:hover{background:#0b6547}
+  .btn-ghost{background:#eef2f5;color:var(--ink)}
+  .btn-ghost:hover{background:#e4eaee}
+  .btn-outline{background:#fff;border:2px solid var(--brand);color:var(--brand)}
+  .btn:disabled{background:#e7ebee;color:#9aa9b2;box-shadow:none;cursor:not-allowed}
+  .btn-lg{padding:17px 30px;font-size:19px;border-radius:14px}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+  label.fld{display:block;text-align:left;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  input[type=text],input[type=number],select{
+    width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;font-size:16px;background:#fff;color:var(--ink)
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:520px){.grid2{grid-template-columns:1fr}}
+
+  .tasklist{display:grid;gap:10px;text-align:left}
+  .taskrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+  .taskrow .tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
+  .tag.sem{background:var(--brand-soft);color:var(--brand)}
+  .tag.pho{background:#f0e7d6;color:var(--accent)}
+  .taskrow input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand)}
+
+  /* Timer ring — the signature element */
+  .ring-wrap{position:relative;width:220px;height:220px;margin:6px auto 0}
+  .ring-wrap svg{transform:rotate(-90deg)}
+  .ring-bg{stroke:var(--line)}
+  .ring-fg{stroke:var(--brand);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+  .ring-fg.low{stroke:var(--rec)}
+  .ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-time{font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .ring-sub{font-size:13px;color:var(--muted);font-weight:600;margin-top:-4px}
+
+  .count-big{font-size:64px;font-weight:800;color:var(--brand);line-height:1;font-variant-numeric:tabular-nums}
+  .count-cap{font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+
+  .voicebox{border:2px solid var(--line);border-radius:14px;background:#fafcfd;padding:14px;text-align:left;transition:border-color .3s,background .3s}
+  .voicebox.on{border-color:var(--rec);background:var(--rec-soft)}
+  .voicebox .vhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:700}
+  .voicebox .vhead .st{color:var(--muted)}
+  .voicebox.on .vhead .st{color:var(--rec)}
+  .voicebox .vbody{min-height:56px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:17px}
+  .voicebox .vbody .interim{color:#9aa9b2;font-style:italic}
+  .voicebox .vbody .ph{color:#9aa9b2;font-style:italic;font-size:15px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{background:var(--go-soft);color:var(--go);font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .typed{display:flex;gap:8px;margin-top:10px}
+
+  .dot{display:inline-flex;position:relative;width:12px;height:12px}
+  .dot > b{position:absolute;inset:0;border-radius:50%;background:var(--rec)}
+  .dot > i{position:absolute;inset:0;border-radius:50%;background:var(--rec);opacity:.7;animation:ping 1.2s cubic-bezier(0,0,.2,1) infinite}
+  @keyframes ping{75%,100%{transform:scale(2);opacity:0}}
+
+  .note{border-radius:12px;padding:13px 15px;font-size:14px;text-align:left}
+  .note.warn{background:var(--warn-soft);border:1px solid #f2d9ac;color:#7a4d09}
+  .note.info{background:var(--brand-soft);border:1px solid #cfe0ec;color:#164a6e}
+  .note.ok{background:var(--go-soft);border:1px solid #c3e6d6;color:#0b5a41}
+
+  /* report */
+  table.res{width:100%;border-collapse:collapse;font-size:14px}
+  table.res th,table.res td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+  table.res th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  table.res td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+  .badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .badge.low{background:var(--rec-soft);color:var(--rec)}
+  .badge.ok{background:var(--go-soft);color:var(--go)}
+  .badge.na{background:#eef2f5;color:var(--muted)}
+  .cut{width:74px !important;padding:4px 6px !important;text-align:right;font-size:13px}
+  details.words{border:1px solid var(--line);border-radius:12px;margin-top:12px;background:#fafcfd}
+  details.words > summary{padding:12px 14px;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;list-style:none}
+  details.words > summary::-webkit-details-marker{display:none}
+  details.words .wb{padding:0 14px 14px;font-size:13px;color:var(--muted)}
+  .wtask{border-top:1px solid var(--line);padding:10px 0}
+  .wtask b{color:var(--ink)}
+
+  .foot{position:fixed;right:14px;bottom:14px;z-index:45;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;box-shadow:var(--shadow);font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .foot.blocked{border-color:#f0c4c4;cursor:pointer}
+
+  .hidden{display:none !important}
+  @media print{
+    header.bar,.foot,.no-print{display:none !important}
+    body{background:#fff}
+    .wrap{padding:0}
+    .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header class="bar no-print">
+  <div class="bar-in">
+    <span class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f3d5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 0-4 4 3 3 0 0 0-1 5.8A3 3 0 0 0 9 18a3 3 0 0 0 3 1 3 3 0 0 0 3-1 3 3 0 0 0 2-5.2A3 3 0 0 0 16 7a4 4 0 0 0-4-4Z"/><path d="M12 3v16"/></svg>
+      Fluência Verbal
+    </span>
+    <span class="bar-step" id="barStep"></span>
+  </div>
+  <div class="progress"><i id="progressBar"></i></div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+/* =========================================================================
+   FLUÊNCIA VERBAL — instrumento digital autoaplicável (arquivo único / PWA)
+   Semântica: animais, frutas · Fonêmica: F, A, S · 60 s por tarefa.
+   Lógica de reconhecimento portada da BBRC Digital (matchAnimals / fluência).
+   ========================================================================= */
+'use strict';
+
+const APP_VERSION = '1.0.0';
+const TASK_SECONDS = 60;
+
+/* ---------- normalização e matching (portado/adaptado da BBRC) ---------- */
+function normalize(text){
+  return String(text).toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'').replace(/[^\w\s-]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function levenshtein(a,b){
+  if(a===b) return 0;
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let prev=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){
+    const cur=[i];
+    for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;
+  }
+  return prev[n];
+}
+function fuzzyMatch(word,target){
+  if(word===target) return true;
+  const len=target.length;
+  if(len<5||word.length<4) return false;
+  const maxDist=len>=7?2:1;
+  if(Math.abs(word.length-len)>maxDist) return false;
+  return levenshtein(word,target)<=maxDist;
+}
+function buildTokens(text){
+  const words=normalize(text).split(' ').filter(Boolean);
+  const tokens=[...words];
+  for(let i=0;i<words.length-1;i++){
+    tokens.push(words[i]+' '+words[i+1]);
+    tokens.push(words[i]+'-'+words[i+1]);
+  }
+  for(let i=0;i<words.length-2;i++){
+    tokens.push(words[i]+' '+words[i+1]+' '+words[i+2]);
+    tokens.push(words[i]+'-'+words[i+1]+'-'+words[i+2]);
+  }
+  return {words,tokens};
+}
+
+const STOPWORDS=new Set(["que","uma","um","de","do","da","dos","das","os","as","no","na","nos","nas","tem","the","e","ou","com","por","para","pra","pro","esse","essa","este","esta","isso","isto","aquele","aquela","aquilo","mais","menos","foi","era","ser","ter","sim","nao","ai","ah","eh","hum","hein","entao","tipo","assim","la","ca","bem","bom","depois","antes","agora","muito","pouco","acho","lembro","tinha","havia","vi","eu","voce","ele","ela","nos","meu","minha","seu","sua","seus","suas","teu","tua","dele","dela","uns","umas","tambem","so","ja","ainda","outra","outro","outros","outras","coisa","coisas","palavra","palavras","letra","letras","nome","nomes","exemplo","sei","quero","pode","posso","vamos","vou","vai","terminei","acabei","pronto","fim","proxima","etapa","comeco","comecar","deixa","ver","ao","aos","aquele","ate","atras","apenas","sobre","sem","se","sao","sua","num","numa","desse","dessa","neste","nesta","aqui","cade","onde","como","quando","quem","qual","porque"]);
+
+const FINISH_REGEX=/\b(terminei|acabei|ja terminei|ja acabei|chega|para|parar)\b/;
+
+/* ---------- categorias semânticas ---------- */
+const ANIMALS=["cachorro","cao","cadela","cachorrinho","gato","gatinho","bichano","cavalo","egua","potro","vaca","boi","touro","bezerro","novilha","elefante","leao","leoa","tigre","onca","macaco","girafa","jacare","cobra","passaro","passarinho","galinha","galo","pinto","pintinho","pato","ganso","marreco","rato","ratazana","camundongo","coelho","peixe","baleia","tubarao","golfinho","urso","lobo","raposa","porco","leitao","ovelha","carneiro","cordeiro","cabra","bode","cabrito","zebra","rinoceronte","hipopotamo","aguia","falcao","gaviao","papagaio","arara","tucano","pinguim","foca","lontra","tamandua","tatu","capivara","anta","veado","cervo","bufalo","jumento","burro","mula","formiga","abelha","mosca","borboleta","mosquito","pernilongo","barata","aranha","sapo","ra","perereca","lagarto","lagartixa","calango","tartaruga","jabuti","cagado","pombo","pomba","coruja","periquito","canario","codorna","cisne","flamingo","peru","grilo","camarao","lagosta","caranguejo","siri","polvo","lula","sardinha","salmao","gorila","camelo","dromedario","preguica","iguana","camaleao","caracol","lesma","besouro","escorpiao","pantera","leopardo","chita","guepardo","hiena","canguru","coala","ornitorrinco","castor","texugo","doninha","furao","gamba","esquilo","hamster","chinchila","panda","lhama","alpaca","bisao","alce","rena","antilope","gazela","javali","suricato","lince","jaguatirica","mico","sagui","orangotango","chimpanze","bonobo","gibao","mandril","babuino","lemure","corvo","gaivota","pelicano","cegonha","garca","colibri","beija-flor","andorinha","pardal","sabia","bem-te-vi","rouxinol","pavao","avestruz","ema","urubu","condor","harpia","crocodilo","salamandra","piton","jiboia","sucuri","cascavel","naja","perdiz","seriema","piranha","bagre","tilapia","truta","atum","robalo","dourado","pacu","pintado","surubim","lambari","traira","cavalo-marinho","agua-viva","estrela-do-mar","ourico","mexilhao","ostra","centopeia","lacraia","louva-deus","cigarra","libelula","joaninha","vespa","marimbondo","cupim","piolho","pulga","carrapato","minhoca","maritaca","calopsita","cacatua","tuiuiu","quati","cutia","paca","morcego","toupeira","arraia","enguia","carpa","lobo-guara","tamandua-bandeira"];
+const ANIMAL_CANON={"cao":"cachorro","cadela":"cachorro","cachorrinho":"cachorro","cachorra":"cachorro","gatinho":"gato","bichano":"gato","gata":"gato","egua":"cavalo","potro":"cavalo","boi":"vaca","touro":"vaca","bezerro":"vaca","novilha":"vaca","galo":"galinha","pinto":"galinha","pintinho":"galinha","carneiro":"ovelha","cordeiro":"ovelha","bode":"cabra","cabrito":"cabra","leitao":"porco","porca":"porco","leoa":"leao","pomba":"pombo","ratazana":"rato","camundongo":"rato","jabuti":"tartaruga","cagado":"tartaruga","perereca":"sapo","ra":"sapo","beija-flor":"colibri","dromedario":"camelo","pernilongo":"mosquito","marreco":"pato"};
+
+const FRUITS=["maca","banana","laranja","uva","pera","manga","abacaxi","ananas","melancia","melao","morango","abacate","mamao","papaia","goiaba","caju","acerola","maracuja","limao","lima","tangerina","mexerica","bergamota","mandarina","mimosa","poncan","clementina","kiwi","ameixa","pessego","figo","cereja","framboesa","amora","mirtilo","coco","jaca","graviola","pitaya","pitanga","carambola","jabuticaba","acai","cupuacu","tamarindo","roma","caqui","nectarina","damasco","lichia","physalis","groselha","pinha","ata","fruta-do-conde","fruta do conde","biriba","sapoti","umbu","seriguela","ciriguela","caja","guarana","nespera","marmelo","jambo","mangaba","araca","cidra","toranja","grapefruit","jenipapo","pequi","buriti","bacuri","cacau","cambuci","uvaia","gabiroba","abricó","abricote","tamarilho","mangostao","rambutan","longan","durian","carambola","pitomba","murici","abio","jambolao","jamelao","amora-preta","framboesa-preta","cranberry","pomelo","cana"];
+const FRUIT_CANON={"ananas":"abacaxi","papaia":"mamao","papaya":"mamao","mexerica":"tangerina","bergamota":"tangerina","mandarina":"tangerina","ciriguela":"seriguela","siriguela":"seriguela","ata":"pinha","fruta-do-conde":"pinha","fruta do conde":"pinha","grapefruit":"toranja","pomelo":"toranja","jamelao":"jambolao","abricote":"abrico","framboesa-preta":"amora-preta","litchi":"lichia","fisalis":"physalis"};
+
+/* pré-computo dos matchers de categoria */
+function makeCategory(list,canon){
+  const names=[...new Set(list.map(normalize))];
+  const set=new Set(names);
+  const canonN={};
+  for(const k in canon) canonN[normalize(k)]=normalize(canon[k]);
+  return {names,set,canon:canonN};
+}
+const CAT={
+  animais:makeCategory(ANIMALS,ANIMAL_CANON),
+  frutas :makeCategory(FRUITS ,FRUIT_CANON)
+};
+
+function matchCategory(text,cat){
+  const empty={score:0,found:[],perseverations:0,intrusions:[]};
+  if(!text||!text.trim()) return empty;
+  const {words,tokens}=buildTokens(text);
+  const {set,names,canon}=cat;
+  const found=new Set(); const matchedWords=new Set(); let raw=0;
+  for(const token of tokens){
+    let name=null;
+    if(set.has(token)) name=token;
+    else if(token.length>=5 && !token.includes(' ') && !token.includes('-')){
+      name=names.find(a=>fuzzyMatch(token,a))||null;
+    }
+    if(name){
+      raw++;
+      found.add(canon[name]||name);
+      token.split(/[\s-]+/).forEach(w=>matchedWords.add(w));
+    }
+  }
+  const intrusions=[...new Set(words.filter(w=>!matchedWords.has(w)&&w.length>2&&!STOPWORDS.has(w)&&!/^\d+$/.test(w)))];
+  return {score:found.size,found:[...found],perseverations:Math.max(0,raw-found.size),intrusions};
+}
+
+/* ---------- fluência fonêmica (F, A, S) ---------- */
+function sameStem(a,b){
+  if(a===b) return true;
+  if(a.startsWith(b)||b.startsWith(a)) return Math.abs(a.length-b.length)<=3;
+  if(a.length>=4&&b.length>=4&&a.slice(0,4)===b.slice(0,4)) return levenshtein(a,b)<=2;
+  return false;
+}
+function matchPhonemic(text,letter){
+  const L=normalize(letter);
+  const empty={score:0,unique:[],strict:[],perseverations:[],variants:[],raw:0};
+  if(!text||!text.trim()) return empty;
+  const words=normalize(text).split(' ').filter(Boolean);
+  const seen=new Set(); const unique=[]; const perseverations=[]; let raw=0;
+  for(const w of words){
+    if(!w||w[0]!==L) continue;
+    if(w.length<2) continue;
+    if(/^\d+$/.test(w)) continue;
+    if(STOPWORDS.has(w)) continue;
+    raw++;
+    if(seen.has(w)){perseverations.push(w);continue;}
+    seen.add(w); unique.push(w);
+  }
+  const strict=[]; const variants=[];
+  for(const w of unique){
+    if(strict.some(s=>sameStem(s,w))) variants.push(w); else strict.push(w);
+  }
+  return {score:unique.length,unique,strict,perseverations,variants,raw};
+}
+
+/* ---------- síntese de voz (TTS) ---------- */
+let bestVoice=null;
+function loadVoices(){
+  const v=window.speechSynthesis?window.speechSynthesis.getVoices():[];
+  if(!v.length) return;
+  const ptBR=v.filter(x=>x.lang&&x.lang.replace('_','-').startsWith('pt-BR'));
+  const pt=v.filter(x=>x.lang&&x.lang.startsWith('pt'));
+  bestVoice=ptBR.find(x=>/google/i.test(x.name))||pt.find(x=>/google/i.test(x.name))
+    ||ptBR.find(x=>/luciana|fernanda|francisca|premium|enhanced|natural|neural/i.test(x.name))
+    ||ptBR[0]||pt[0]||null;
+}
+if(window.speechSynthesis){loadVoices();window.speechSynthesis.onvoiceschanged=loadVoices;}
+let speakSession=0;
+function speakText(text){
+  return new Promise(resolve=>{
+    const synth=window.speechSynthesis;
+    if(!synth||!text){resolve();return;}
+    synth.cancel();
+    const session=++speakSession;
+    const chunks=(text.match(/[^.!?]+[.!?]*/g)||[text]).map(c=>c.trim()).filter(Boolean);
+    let idx=0,done=false,retries=0;
+    const resumeIv=setInterval(()=>{try{synth.resume();}catch(e){}},8000);
+    const finish=()=>{if(done)return;done=true;clearInterval(resumeIv);clearTimeout(safety);resolve();};
+    const safety=setTimeout(finish,Math.max(6000,text.length*130));
+    const speakChunk=()=>{
+      if(session!==speakSession){finish();return;}
+      if(idx>=chunks.length){finish();return;}
+      const u=new SpeechSynthesisUtterance(chunks[idx++]);
+      u.lang='pt-BR'; if(bestVoice)u.voice=bestVoice; u.rate=1.05; u.pitch=1; u.volume=1;
+      let adv=false; const advance=()=>{if(adv)return;adv=true;speakChunk();};
+      u.onend=advance; u.onerror=advance;
+      try{synth.resume();}catch(e){}
+      synth.speak(u);
+      setTimeout(()=>{
+        if(adv||session!==speakSession)return;
+        if(!synth.speaking&&!synth.pending&&retries<4){retries++;u.onend=null;u.onerror=null;adv=true;idx--;try{synth.resume();}catch(e){}speakChunk();}
+      },500);
+    };
+    setTimeout(speakChunk,140);
+  });
+}
+function stopSpeaking(){speakSession++;if(window.speechSynthesis)window.speechSynthesis.cancel();}
+
+let audioCtx=null;
+function playBeep(freq=760,dur=0.28){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.frequency.value=freq;o.type='sine';
+    g.gain.setValueAtTime(0.22,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+
+/* ---------- reconhecimento de fala ---------- */
+function createRecognizer(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const state={supported:!!SR,listening:false,transcript:'',interim:'',error:null,onchange:null};
+  let rec=null,active=false,restartT=null;
+  const emit=()=>{if(state.onchange)state.onchange(state);};
+  if(SR){
+    rec=new SR(); rec.continuous=true; rec.interimResults=true; rec.lang='pt-BR'; rec.maxAlternatives=1;
+    rec.onresult=ev=>{
+      let fin='',inter='';
+      for(let i=ev.resultIndex;i<ev.results.length;i++){
+        const r=ev.results[i];
+        if(r.isFinal) fin+=r[0].transcript+' '; else inter+=r[0].transcript+' ';
+      }
+      if(fin.trim()) state.transcript=(state.transcript+' '+fin).replace(/\s+/g,' ').trim();
+      state.interim=inter.trim(); emit();
+    };
+    rec.onerror=ev=>{
+      if(ev.error==='aborted'||ev.error==='no-speech') return;
+      if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){state.error='not-allowed';active=false;state.listening=false;emit();return;}
+      state.error='error';emit();
+    };
+    rec.onend=()=>{
+      state.interim='';
+      if(active){if(restartT)clearTimeout(restartT);restartT=setTimeout(()=>{if(active){try{rec.start();}catch(e){}}},250);}
+      emit();
+    };
+  } else state.error='unsupported';
+  return {
+    state,
+    start(){if(!rec||active)return;if(state.error!=='unsupported')state.error=null;active=true;state.listening=true;emit();
+      setTimeout(()=>{if(active){try{rec.start();}catch(e){}}},300);},
+    stop(){active=false;state.listening=false;state.interim='';if(restartT)clearTimeout(restartT);if(rec){try{rec.stop();}catch(e){}}emit();},
+    reset(){state.transcript='';state.interim='';emit();},
+    append(t){if(!t||!t.trim())return;state.transcript=(state.transcript+' '+t).replace(/\s+/g,' ').trim();emit();},
+    clearError(){if(state.error!=='unsupported')state.error=null;emit();}
+  };
+}
+
+async function requestMic(){
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return false;
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    s.getTracks().forEach(t=>t.stop());
+    return true;
+  }catch(e){return false;}
+}
+
+/* wake lock */
+let wakeLock=null;
+async function acquireWake(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
+function releaseWake(){try{if(wakeLock)wakeLock.release();}catch(e){}wakeLock=null;}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&APP.inTest)acquireWake();});
+
+/* ========================================================================= */
+/* Definição das tarefas                                                     */
+/* ========================================================================= */
+const TASK_DEFS=[
+  {id:'animais',type:'semantic',cat:'animais',label:'Fluência Semântica — Animais',short:'Animais',
+   prompt:'nomes de animais',
+   instr:'Você terá um minuto para falar o maior número possível de nomes de animais. Qualquer animal vale. Quando estiver pronto, toque no botão começar.'},
+  {id:'frutas',type:'semantic',cat:'frutas',label:'Fluência Semântica — Frutas',short:'Frutas',
+   prompt:'nomes de frutas',
+   instr:'Agora você terá um minuto para falar o maior número possível de nomes de frutas. Quando estiver pronto, toque no botão começar.'},
+  {id:'letra_f',type:'phonemic',letter:'f',label:'Fluência Fonêmica — Letra F',short:'Letra F',
+   prompt:'palavras começadas com a letra F',
+   instr:'Agora diga o maior número possível de palavras que comecem com a letra F. Não vale nomes de pessoas, nomes de lugares, nem números. Quando estiver pronto, toque no botão começar.'},
+  {id:'letra_a',type:'phonemic',letter:'a',label:'Fluência Fonêmica — Letra A',short:'Letra A',
+   prompt:'palavras começadas com a letra A',
+   instr:'Agora diga o maior número possível de palavras que comecem com a letra A. Não vale nomes de pessoas, nomes de lugares, nem números. Quando estiver pronto, toque no botão começar.'},
+  {id:'letra_s',type:'phonemic',letter:'s',label:'Fluência Fonêmica — Letra S',short:'Letra S',
+   prompt:'palavras começadas com a letra S',
+   instr:'Por fim, diga o maior número possível de palavras que comecem com a letra S. Não vale nomes de pessoas, nomes de lugares, nem números. Quando estiver pronto, toque no botão começar.'}
+];
+
+/* estado global */
+const APP={
+  screen:'welcome',           // welcome | task | report
+  step:2,                     // sub-etapa da tela welcome
+  enabled:{animais:true,frutas:true,letra_f:true,letra_a:true,letra_s:true},
+  order:[], taskIndex:0, stage:'intro', // intro | running | done
+  results:{}, education:2, patient:{age:'',id:''},
+  startedAt:null, inTest:false,
+  rec:createRecognizer(), micGranted:false
+};
+APP.rec.state.onchange=()=>onRecChange();
+
+/* util */
+const el=(t,props,...kids)=>{
+  const n=document.createElement(t);
+  if(props) for(const k in props){
+    if(k==='class')n.className=props[k];
+    else if(k==='html')n.innerHTML=props[k];
+    else if(k.startsWith('on')&&typeof props[k]==='function')n.addEventListener(k.slice(2).toLowerCase(),props[k]);
+    else if(props[k]!=null)n.setAttribute(k,props[k]);
+  }
+  for(const kid of kids.flat()) if(kid!=null) n.appendChild(typeof kid==='string'?document.createTextNode(kid):kid);
+  return n;
+};
+const root=()=>document.getElementById('app');
+function setBar(){
+  const total=activeTasks().length;
+  let done=0,lbl='';
+  if(APP.screen==='welcome'){lbl='Preparação';done=0;}
+  else if(APP.screen==='report'){lbl='Relatório';done=total;}
+  else{const t=activeTasks()[APP.taskIndex];lbl=t?t.short:'';done=APP.taskIndex;}
+  document.getElementById('barStep').textContent=lbl;
+  const pct=APP.screen==='report'?100:Math.round((done/(total+1))*100);
+  document.getElementById('progressBar').style.width=pct+'%';
+}
+function activeTasks(){return TASK_DEFS.filter(t=>APP.enabled[t.id]);}
+
+/* ícones inline */
+const IC={
+  mic:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>',
+  micoff:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><path d="M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>',
+  volume:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+  check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  play:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+  print:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  dl:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  redo:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+};
+
+/* ========================================================================= */
+/* Render principal                                                          */
+/* ========================================================================= */
+function render(){
+  setBar();
+  const r=root(); r.innerHTML='';
+  if(APP.screen==='welcome') r.appendChild(renderWelcome());
+  else if(APP.screen==='task') r.appendChild(renderTask());
+  else if(APP.screen==='report') r.appendChild(renderReport());
+  renderFoot();
+}
+
+/* ---------- boas-vindas / configuração ---------- */
+function renderWelcome(){
+  const c=el('div');
+  if(APP.step===0){
+    // som + mic
+    c.appendChild(el('div',{class:'card center stack'},
+      el('div',{class:'eyebrow'},'Avaliação de fluência verbal'),
+      el('h1',null,'Fluência Verbal — Semântica e Fonêmica'),
+      el('p',{class:'lead'},'Teste guiado por voz. São 5 tarefas de 1 minuto cada: animais, frutas e as letras F, A e S. Fique em local silencioso, com o volume ligado.'),
+      el('div',{class:'note info',html:'<b>Como funciona:</b> as instruções são faladas em voz alta e você responde falando. Ao fim de cada minuto o teste avança sozinho.'}),
+      el('button',{class:'btn btn-primary btn-lg',onclick:()=>{APP.step=1;render();}},'Preparar teste')
+    ));
+    return c;
+  }
+  if(APP.step===1){
+    c.appendChild(el('div',{class:'card stack'},
+      el('h2',{class:'center'},'Sobre o participante'),
+      el('p',{class:'lead center'},'Estes dados ajustam a interpretação e ficam apenas neste aparelho.'),
+      el('div',{class:'grid2'},
+        (()=>{const w=el('div');
+          w.appendChild(el('label',{class:'fld'},'Escolaridade'));
+          const s=el('select',{onchange:e=>{APP.education=Number(e.target.value);}});
+          [['0','Nunca estudei (analfabeto)'],['1','1 a 7 anos de estudo'],['2','8 anos ou mais de estudo']].forEach(([v,t])=>{
+            const o=el('option',{value:v},t); if(Number(v)===APP.education)o.selected=true; s.appendChild(o);
+          });
+          w.appendChild(s); return w;})(),
+        (()=>{const w=el('div');
+          w.appendChild(el('label',{class:'fld'},'Idade (opcional)'));
+          w.appendChild(el('input',{type:'number',min:'0',max:'120',placeholder:'Ex.: 67',value:APP.patient.age,
+            oninput:e=>APP.patient.age=e.target.value}));
+          return w;})()
+      ),
+      (()=>{const w=el('div');
+        w.appendChild(el('label',{class:'fld'},'Identificação / iniciais (opcional)'));
+        w.appendChild(el('input',{type:'text',placeholder:'Ex.: JMS ou código do prontuário',value:APP.patient.id,
+          oninput:e=>APP.patient.id=e.target.value,autocomplete:'off'}));
+        return w;})(),
+      el('div',{class:'btn-row'},el('button',{class:'btn btn-primary btn-lg',onclick:()=>{APP.step=2;render();}},'Continuar'))
+    ));
+    return c;
+  }
+  if(APP.step===2){
+    // seleção de tarefas + teste de som
+    const box=el('div',{class:'card stack'});
+    box.appendChild(el('h2',{class:'center'},'Tarefas a aplicar'));
+    box.appendChild(el('p',{class:'lead center'},'Desmarque as que não quiser aplicar. A ordem segue a lista.'));
+    const list=el('div',{class:'tasklist'});
+    TASK_DEFS.forEach(t=>{
+      const row=el('div',{class:'taskrow'});
+      const cb=el('input',{type:'checkbox',onchange:e=>{APP.enabled[t.id]=e.target.checked;}});
+      cb.checked=APP.enabled[t.id];
+      row.appendChild(cb);
+      row.appendChild(el('div',{style:'flex:1'},el('div',{style:'font-weight:700'},t.label)));
+      row.appendChild(el('span',{class:'tag '+(t.type==='semantic'?'sem':'pho')},t.type==='semantic'?'Semântica':'Fonêmica'));
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    box.appendChild(el('div',{class:'btn-row'},
+      el('button',{class:'btn btn-ghost',onclick:()=>{speakText('Olá! Se você está me ouvindo bem, o volume está correto.');},html:IC.volume+' Testar som'})
+    ));
+    box.appendChild(el('div',{class:'btn-row'},el('button',{class:'btn btn-primary btn-lg',onclick:()=>{APP.step=3;render();}},'Continuar')));
+    c.appendChild(box);
+    return c;
+  }
+  // step 3: microfone + iniciar
+  const box=el('div',{class:'card center stack'});
+  box.appendChild(el('h2',null,'Microfone'));
+  const st=APP.rec.state;
+  if(st.error==='unsupported'){
+    box.appendChild(el('div',{class:'note warn',html:'Este navegador não reconhece voz. Você poderá <b>digitar</b> as respostas durante o teste. Para responder por voz, abra no <b>Chrome</b> ou <b>Edge</b>.'}));
+    box.appendChild(el('button',{class:'btn btn-go btn-lg',onclick:beginTest},'Iniciar teste (modo digitado)'));
+  }else if(APP.micGranted){
+    box.appendChild(el('div',{class:'note ok',html:IC.check+' Microfone liberado. Tudo pronto para começar.'}));
+    box.appendChild(el('ul',{style:'text-align:left;color:var(--muted);font-size:14px;line-height:1.9;padding-left:20px;margin:0'},
+      el('li',null,'Responda sempre em voz alta e clara, perto do aparelho.'),
+      el('li',null,'Cada tarefa dura 1 minuto e avança sozinha.'),
+      el('li',null,'Não feche nem atualize a página durante o teste.')
+    ));
+    box.appendChild(el('button',{class:'btn btn-go btn-lg',onclick:beginTest},'Iniciar teste'));
+  }else{
+    box.appendChild(el('p',{class:'lead'},'O teste precisa ouvir sua voz. Toque abaixo e permita o uso do microfone.'));
+    box.appendChild(el('button',{class:'btn btn-primary btn-lg',onclick:async()=>{
+      const ok=await requestMic();
+      APP.micGranted=ok;
+      if(ok)APP.rec.clearError();
+      else APP.rec.state.error='not-allowed';
+      render();
+    },html:IC.mic+' Liberar microfone'}));
+    if(st.error==='not-allowed')
+      box.appendChild(el('div',{class:'note warn',html:'Microfone bloqueado. Libere no ícone de cadeado da barra de endereço — ou continue e digite as respostas.'}));
+    box.appendChild(el('button',{class:'btn btn-ghost',onclick:beginTest},'Continuar sem microfone'));
+  }
+  c.appendChild(box);
+  return c;
+}
+
+function beginTest(){
+  stopSpeaking();
+  APP.order=activeTasks().map(t=>t.id);
+  if(!APP.order.length){alert('Selecione ao menos uma tarefa.');APP.step=2;render();return;}
+  APP.taskIndex=0; APP.results={}; APP.startedAt=Date.now(); APP.inTest=true;
+  APP.screen='task'; APP.stage='intro';
+  acquireWake();
+  render();
+}
+
+/* ---------- tela de tarefa ---------- */
+let taskTimer=null, autoTimer=null, autoLeft=0;
+function currentTask(){return activeTasks()[APP.taskIndex];}
+
+function renderTask(){
+  const t=currentTask();
+  const c=el('div');
+  const card=el('div',{class:'card center stack'});
+  card.appendChild(el('div',{class:'pill'},t.type==='semantic'?'Fluência semântica':'Fluência fonêmica'));
+  card.appendChild(el('h2',null,t.label));
+
+  if(APP.stage==='intro'){
+    card.appendChild(el('p',{class:'lead'},
+      t.type==='semantic'
+        ? el('span',{html:'Você terá <b>1 minuto</b> para dizer o maior número possível de <b>'+t.prompt+'</b>.'})
+        : el('span',{html:'Você terá <b>1 minuto</b> para dizer o maior número de <b>'+t.prompt+'</b>. Não vale nomes próprios nem números.'})
+    ));
+    if(APP.rec.state.error)
+      card.appendChild(el('div',{class:'note warn'},'Sem microfone: digite as respostas no campo de texto durante o minuto.'));
+    card.appendChild(el('button',{class:'btn btn-go btn-lg',onclick:startTaskRun},'Começar'));
+  }
+  else if(APP.stage==='running'){
+    card.appendChild(ringEl(APP._timeLeft!=null?APP._timeLeft:TASK_SECONDS));
+    card.appendChild(voiceBoxEl(t));
+    card.appendChild(el('div',null,
+      el('div',{class:'count-cap'},'Reconhecidos'),
+      el('div',{class:'count-big',id:'liveCount'},'0')
+    ));
+  }
+  else if(APP.stage==='done'){
+    const res=APP.results[t.id];
+    card.appendChild(el('div',{class:'note ok',style:'text-align:center'},
+      el('div',{style:'font-size:15px;font-weight:800'},'Tarefa concluída'),
+      el('div',{style:'font-size:40px;font-weight:800;color:var(--go);margin:4px 0'},String(res.score)),
+      el('div',{style:'font-size:13px'},t.type==='semantic'?'itens válidos':'palavras válidas')
+    ));
+    if(res.foundList&&res.foundList.length)
+      card.appendChild(el('div',{class:'chips',style:'justify-content:center'},res.foundList.map(w=>el('span',{class:'chip'},w))));
+    card.appendChild(el('p',{class:'lead',id:'automsg'},'Avançando automaticamente…'));
+    card.appendChild(el('button',{class:'btn btn-primary',onclick:nextTask},'Continuar'));
+  }
+  c.appendChild(card);
+  return c;
+}
+
+function ringEl(sec){
+  const R=100, C=2*Math.PI*R;
+  const wrap=el('div',{class:'ring-wrap'});
+  wrap.innerHTML=
+    '<svg width="220" height="220" viewBox="0 0 220 220">'+
+      '<circle class="ring-bg" cx="110" cy="110" r="'+R+'" fill="none" stroke-width="12"/>'+
+      '<circle id="ringFg" class="ring-fg" cx="110" cy="110" r="'+R+'" fill="none" stroke-width="12" stroke-dasharray="'+C+'" stroke-dashoffset="0"/>'+
+    '</svg>'+
+    '<div class="ring-label"><div class="ring-time" id="ringTime">'+fmt(sec)+'</div><div class="ring-sub">restante</div></div>';
+  return wrap;
+}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function updateRing(sec){
+  const R=100,C=2*Math.PI*R;
+  const fg=document.getElementById('ringFg'),tm=document.getElementById('ringTime');
+  if(!fg||!tm)return;
+  const frac=sec/TASK_SECONDS;
+  fg.setAttribute('stroke-dashoffset',String(C*(1-frac)));
+  fg.classList.toggle('low',sec<=10);
+  tm.textContent=fmt(sec);
+}
+
+function voiceBoxEl(t){
+  const st=APP.rec.state;
+  const vb=el('div',{class:'voicebox'+(st.listening?' on':''),id:'vbox'});
+  vb.appendChild(el('div',{class:'vhead'},
+    el('span',{class:'st',id:'vst'},st.error?'Digite suas respostas':st.listening?'Ouvindo…':'Microfone em pausa'),
+    el('span',{class:'dot',style:st.listening?'':'display:none',html:'<i></i><b></b>'})
+  ));
+  vb.appendChild(el('div',{class:'vbody',id:'vbody','aria-live':'polite'},
+    st.transcript?el('span',null,st.transcript):el('span',{class:'ph'},'Aguardando resposta…')
+  ));
+  if(st.error){
+    const form=el('div',{class:'typed'});
+    const inp=el('input',{type:'text',placeholder:'Digite e toque em adicionar',autocomplete:'off'});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){addTyped(inp);}});
+    form.appendChild(inp);
+    form.appendChild(el('button',{class:'btn btn-primary',style:'padding:12px 18px;font-size:15px',onclick:()=>addTyped(inp)},'Adicionar'));
+    vb.appendChild(form);
+  }
+  return vb;
+}
+function addTyped(inp){const v=inp.value.trim();if(v){APP.rec.append(v);inp.value='';}}
+
+function startTaskRun(){
+  const t=currentTask();
+  APP.stage='running'; APP._timeLeft=TASK_SECONDS; APP.rec.reset();
+  render();
+  speakText('Atenção. Vou contar um minuto. Comece agora!').then(()=>{
+    playBeep(680);
+    if(!APP.rec.state.error) APP.rec.start();
+    if(taskTimer)clearInterval(taskTimer);
+    taskTimer=setInterval(()=>{
+      APP._timeLeft--;
+      updateRing(APP._timeLeft);
+      if(APP._timeLeft<=0){clearInterval(taskTimer);taskTimer=null;finishTaskRun();}
+    },1000);
+  });
+}
+
+function scoreTask(t,text){
+  if(t.type==='semantic'){
+    const m=matchCategory(text,CAT[t.cat]);
+    return {type:'semantic',category:t.cat,score:m.score,foundList:m.found,
+            perseverations:m.perseverations,intrusions:m.intrusions,transcript:text};
+  }else{
+    const m=matchPhonemic(text,t.letter);
+    return {type:'phonemic',letter:t.letter,score:m.score,foundList:m.unique,
+            strict:m.strict.length,variants:m.variants,perseverationsList:m.perseverations,
+            raw:m.raw,transcript:text};
+  }
+}
+function onRecChange(){
+  const st=APP.rec.state;
+  if(APP.screen==='task'&&APP.stage==='running'){
+    const body=document.getElementById('vbody');
+    if(body){
+      body.innerHTML='';
+      if(st.transcript||st.interim){
+        if(st.transcript)body.appendChild(el('span',null,st.transcript));
+        if(st.interim)body.appendChild(el('span',{class:'interim'},' '+st.interim));
+      }else body.appendChild(el('span',{class:'ph'},'Aguardando resposta…'));
+    }
+    const t=currentTask();
+    const live=scoreTask(t,st.transcript);
+    const lc=document.getElementById('liveCount'); if(lc)lc.textContent=String(live.score);
+    const vbx=document.getElementById('vbox'); if(vbx)vbx.classList.toggle('on',st.listening);
+    const vst=document.getElementById('vst'); if(vst&&!st.error)vst.textContent=st.listening?'Ouvindo…':'Microfone em pausa';
+  }
+  renderFoot();
+}
+
+function finishTaskRun(){
+  APP.rec.stop();
+  const t=currentTask();
+  const text=APP.rec.state.transcript;
+  const res=scoreTask(t,text);
+  res.label=t.label; res.short=t.short; res.durationMs=TASK_SECONDS*1000;
+  APP.results[t.id]=res;
+  APP.stage='done';
+  playBeep(440,0.5);
+  speakText('Tempo esgotado. Muito bem.');
+  render();
+  autoLeft=8;
+  if(autoTimer)clearInterval(autoTimer);
+  autoTimer=setInterval(()=>{
+    autoLeft--;
+    const m=document.getElementById('automsg');
+    if(m)m.textContent='Avançando automaticamente em '+autoLeft+'s…';
+    if(autoLeft<=0){clearInterval(autoTimer);autoTimer=null;nextTask();}
+  },1000);
+}
+
+function nextTask(){
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+  stopSpeaking();
+  if(APP.taskIndex<activeTasks().length-1){
+    APP.taskIndex++; APP.stage='intro'; APP.rec.reset();
+    render();
+    speakText(currentTask().instr);
+  }else{
+    APP.inTest=false; releaseWake();
+    APP.screen='report'; render();
+    persistHistory();
+  }
+}
+
+/* ---------- relatório ---------- */
+function animalCutoff(){return APP.education===0?8:APP.education===1?11:12;}
+function renderReport(){
+  const c=el('div');
+  const total=activeTasks().length;
+  const durMin=APP.startedAt?Math.round((Date.now()-APP.startedAt)/60000):null;
+
+  const head=el('div',{class:'card center stack'});
+  head.appendChild(el('div',{class:'eyebrow'},'Relatório'));
+  head.appendChild(el('h1',null,'Fluência Verbal'));
+  const meta=[];
+  meta.push('Data: '+new Date().toLocaleDateString('pt-BR')+' · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+  if(APP.patient.id)meta.push('ID: '+APP.patient.id);
+  if(APP.patient.age)meta.push('Idade: '+APP.patient.age+' anos');
+  meta.push('Escolaridade: '+['analfabeto','1–7 anos','8+ anos'][APP.education]);
+  if(durMin!=null)meta.push('Duração: ~'+durMin+' min');
+  head.appendChild(el('p',{class:'lead',style:'font-size:13px'},meta.join(' · ')));
+  c.appendChild(head);
+
+  // Semântica
+  const semTasks=activeTasks().filter(t=>t.type==='semantic');
+  if(semTasks.length){
+    const card=el('div',{class:'card'});
+    card.appendChild(el('h3',{style:'margin-bottom:12px'},'Fluência semântica'));
+    const tb=el('table',{class:'res'});
+    tb.appendChild(el('tr',null,el('th',null,'Categoria'),el('th',null,'Válidos'),el('th',{class:'no-print'},'Ponto de corte'),el('th',null,'Situação')));
+    semTasks.forEach(t=>{
+      const r=APP.results[t.id]||{score:0};
+      const defCut=t.id==='animais'?animalCutoff():'';
+      tb.appendChild(scoreRow(t.id,t.short,r.score,defCut,r.perseverations,r.intrusions));
+    });
+    card.appendChild(tb);
+    card.appendChild(el('p',{class:'lead no-print',style:'font-size:12px;margin-top:10px'},
+      'Corte de animais (BBRC/Consenso ABN): ≤8 analfabeto · ≤11 (1–7 anos) · ≤12 (8+ anos). Frutas e demais: informe o corte da norma que você utiliza.'));
+    c.appendChild(card);
+  }
+  // Fonêmica
+  const phoTasks=activeTasks().filter(t=>t.type==='phonemic');
+  if(phoTasks.length){
+    const card=el('div',{class:'card'});
+    card.appendChild(el('h3',{style:'margin-bottom:12px'},'Fluência fonêmica (letras)'));
+    const tb=el('table',{class:'res'});
+    tb.appendChild(el('tr',null,el('th',null,'Letra'),el('th',null,'Válidas'),el('th',{class:'no-print'},'Ponto de corte'),el('th',null,'Situação')));
+    let fasTotal=0,fasComplete=true;
+    phoTasks.forEach(t=>{
+      const r=APP.results[t.id]||{score:0};
+      fasTotal+=r.score;
+      tb.appendChild(scoreRow(t.id,t.letter.toUpperCase(),r.score,'',null,null,r));
+    });
+    card.appendChild(tb);
+    const hasFAS=['letra_f','letra_a','letra_s'].every(id=>APP.enabled[id]);
+    if(hasFAS){
+      card.appendChild(el('div',{class:'note info',style:'margin-top:12px'},
+        el('span',{html:'<b>Total F-A-S: '+fasTotal+' palavras.</b> A pontuação exclui repetições exatas; variações de uma mesma raiz são sinalizadas para revisão.'})));
+    }
+    card.appendChild(el('p',{class:'lead no-print',style:'font-size:12px;margin-top:10px'},
+      'Pontos de corte fonêmicos dependem de idade e escolaridade da sua norma de referência; informe-os nos campos acima.'));
+    c.appendChild(card);
+  }
+
+  // detalhes / palavras
+  c.appendChild(renderWordDetails());
+
+  // nota
+  c.appendChild(el('div',{class:'note warn'},
+    el('span',{html:'<b>Nota.</b> Instrumento de <b>rastreio</b> autoaplicado, com contagem por reconhecimento de voz — sujeita a imprecisões (fala não captada, homófonos, variações regionais). Revise as transcrições e ajuste a contagem quando necessário. <b>Não é diagnóstico.</b>'})));
+
+  // ações
+  c.appendChild(el('div',{class:'card no-print'},
+    el('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:10px'},
+      el('button',{class:'btn btn-outline',onclick:()=>window.print(),html:IC.print+' Imprimir / PDF'},),
+      el('button',{class:'btn btn-ghost',onclick:downloadJSON,html:IC.dl+' Baixar JSON'}),
+      el('button',{class:'btn btn-ghost',onclick:downloadCSV,html:IC.dl+' Baixar CSV'}),
+      el('button',{class:'btn btn-go',onclick:()=>location.reload(),html:IC.redo+' Novo teste'})
+    )
+  ));
+  return c;
+}
+
+function scoreRow(id,label,score,defCut,pers,intr,phoRes){
+  const tr=el('tr');
+  const lbl=el('td');
+  lbl.appendChild(el('b',null,label));
+  if(phoRes&&phoRes.variants&&phoRes.variants.length)
+    lbl.appendChild(el('div',{style:'font-size:11px;color:var(--warn)'}, phoRes.variants.length+' variação(ões) da mesma raiz'));
+  if(pers)lbl.appendChild(el('div',{style:'font-size:11px;color:var(--muted)'},pers+' repetição(ões)'));
+  tr.appendChild(lbl);
+  tr.appendChild(el('td',{class:'n'},String(score)));
+  // cutoff editável
+  const cutTd=el('td',{class:'no-print'});
+  const cut=el('input',{type:'number',class:'cut',min:'0',placeholder:'—',value:defCut===''?'':String(defCut),
+    'data-id':id});
+  const badgeTd=el('td');
+  const upd=()=>{
+    badgeTd.innerHTML='';
+    const v=cut.value.trim();
+    if(v===''){badgeTd.appendChild(el('span',{class:'badge na'},'—'));return;}
+    const n=Number(v);
+    if(score<=n)badgeTd.appendChild(el('span',{class:'badge low',html:'Abaixo do corte'}));
+    else badgeTd.appendChild(el('span',{class:'badge ok',html:'Dentro do esperado'}));
+  };
+  cut.addEventListener('input',upd);
+  cutTd.appendChild(cut);
+  tr.appendChild(cutTd);
+  tr.appendChild(badgeTd);
+  setTimeout(upd,0);
+  return tr;
+}
+
+function renderWordDetails(){
+  const d=el('details',{class:'words no-print'});
+  d.appendChild(el('summary',null,'Detalhes das respostas (transcrições, itens e sinalizações)'));
+  const wb=el('div',{class:'wb'});
+  activeTasks().forEach(t=>{
+    const r=APP.results[t.id]; if(!r)return;
+    const blk=el('div',{class:'wtask'});
+    blk.appendChild(el('div',null,el('b',null,t.label)));
+    blk.appendChild(el('div',null,'Transcrição: ',el('em',null,r.transcript||'(sem resposta)')));
+    if(r.foundList&&r.foundList.length)blk.appendChild(el('div',null,'Itens válidos: '+r.foundList.join(', ')));
+    if(r.type==='phonemic'){
+      if(r.variants&&r.variants.length)blk.appendChild(el('div',{style:'color:var(--warn)'},'Possíveis variações (revisar): '+r.variants.join(', ')));
+      if(r.perseverationsList&&r.perseverationsList.length)blk.appendChild(el('div',null,'Repetições: '+r.perseverationsList.join(', ')));
+    }else{
+      if(r.perseverations)blk.appendChild(el('div',null,'Repetições: '+r.perseverations));
+      if(r.intrusions&&r.intrusions.length)blk.appendChild(el('div',null,'Palavras não reconhecidas: '+r.intrusions.join(', ')));
+    }
+    wb.appendChild(blk);
+  });
+  d.appendChild(wb);
+  return d;
+}
+
+/* ---------- export ---------- */
+function buildExport(){
+  return {
+    instrument:'Fluência Verbal Digital',
+    version:APP_VERSION,
+    date:new Date().toISOString(),
+    education:['analfabeto','1-7 anos','8+ anos'][APP.education],
+    educationLevel:APP.education,
+    age:APP.patient.age||null,
+    patientId:APP.patient.id||null,
+    secondsPerTask:TASK_SECONDS,
+    totalDurationMs:APP.startedAt?Date.now()-APP.startedAt:null,
+    userAgent:navigator.userAgent,
+    results:JSON.parse(JSON.stringify(APP.results))
+  };
+}
+function downloadFile(name,content,type){
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function stamp(){return new Date().toISOString().slice(0,10);}
+function downloadJSON(){downloadFile('fluencia_'+stamp()+'.json',JSON.stringify(buildExport(),null,2),'application/json');}
+function csvCell(v){v=String(v==null?'':v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function downloadCSV(){
+  const rows=[['tarefa','tipo','categoria_ou_letra','pontuacao','repeticoes','variacoes','intrusoes','transcricao']];
+  activeTasks().forEach(t=>{
+    const r=APP.results[t.id]; if(!r)return;
+    rows.push([
+      t.short,r.type,
+      r.type==='semantic'?r.category:r.letter,
+      r.score,
+      r.type==='semantic'?(r.perseverations||0):(r.perseverationsList?r.perseverationsList.length:0),
+      r.type==='phonemic'?(r.variants?r.variants.length:0):'',
+      r.type==='semantic'?(r.intrusions?r.intrusions.join(' | '):''):'',
+      r.transcript||''
+    ]);
+  });
+  const meta='# Fluencia Verbal Digital; data='+new Date().toISOString()+'; id='+(APP.patient.id||'')+'; idade='+(APP.patient.age||'')+'; escolaridade='+APP.education+'\n';
+  const csv=meta+rows.map(r=>r.map(csvCell).join(';')).join('\n');
+  downloadFile('fluencia_'+stamp()+'.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+}
+function persistHistory(){
+  try{
+    const h=JSON.parse(localStorage.getItem('fluencia_history')||'[]');
+    h.push(buildExport());
+    localStorage.setItem('fluencia_history',JSON.stringify(h.slice(-30)));
+  }catch(e){}
+}
+
+/* ---------- rodapé de status do microfone ---------- */
+function renderFoot(){
+  let f=document.getElementById('micFoot');
+  if(!APP.inTest){if(f)f.remove();return;}
+  const st=APP.rec.state;
+  if(!f){f=el('div',{class:'foot',id:'micFoot'});document.body.appendChild(f);}
+  f.className='foot'+((st.error==='not-allowed')?' blocked':'');
+  f.onclick=st.error==='not-allowed'?async()=>{const ok=await requestMic();if(ok){APP.micGranted=true;APP.rec.clearError();if(APP.stage==='running')APP.rec.start();}renderFoot();}:null;
+  if(st.error==='not-allowed')f.innerHTML=IC.micoff+'<span style="color:var(--rec)">Microfone bloqueado — tocar para liberar</span>';
+  else if(st.error==='unsupported')f.innerHTML=IC.micoff+'<span style="color:var(--warn)">Modo digitado</span>';
+  else if(st.listening)f.innerHTML='<span class="dot"><i></i><b></b></span><span style="color:var(--rec)">Microfone ativo</span>';
+  else f.innerHTML='<span style="width:12px;height:12px;border-radius:50%;background:#cbd5db;display:inline-block"></span><span style="color:var(--muted)">Microfone em espera</span>';
+}
+
+/* impedir saída acidental durante o teste */
+window.addEventListener('beforeunload',e=>{if(APP.inTest){e.preventDefault();e.returnValue='';}});
+
+/* ---------- manifest (instalável) ---------- */
+(function(){
+  try{
+    const icon='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" rx="96" fill="#0f3d5e"/><g fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M256 96a76 76 0 0 0-76 76 58 58 0 0 0-20 112 58 58 0 0 0 40 56 58 58 0 0 0 56 20 58 58 0 0 0 56-20 58 58 0 0 0 40-56 58 58 0 0 0-20-112 76 76 0 0 0-76-76Z"/><path d="M256 96v320"/></g></svg>');
+    const manifest={name:'Fluência Verbal',short_name:'Fluência',start_url:'.',display:'standalone',
+      background_color:'#f4f6f8',theme_color:'#0f3d5e',
+      icons:[{src:icon,sizes:'512x512',type:'image/svg+xml',purpose:'any maskable'}]};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
+    const link=document.createElement('link');link.rel='manifest';link.href=url;document.head.appendChild(link);
+    const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href=icon;document.head.appendChild(ai);
+  }catch(e){}
+})();
+
+/* iniciar */
+render();
+</script>
+</body>
+</html>
